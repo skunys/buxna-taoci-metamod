@@ -1,0 +1,8 @@
+EXPORTS
+    Meta_Query
+    Meta_Attach
+    Meta_Detach
+    Meta_Init
+    GetEntityAPI
+    GetEntityAPI2
+    GiveFnptrsToDll

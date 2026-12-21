@@ -98,7 +98,7 @@ changelevel &lt;map&gt;        the map loads with the hostages walking</code></p
 
   <h2>Help wanted: test on Linux</h2>
   <p>The Linux builds were checked statically only. The first real test is <code>meta list</code> on a Linux server. If you test them, please report the engine you used (stock hlds_linux or ReHLDS with ReGameDLL), the <code>meta list</code> output and the console log from map load.</p>
-  <p>The cap plugin is a 32-bit ELF file. It needs only <code>libc.so.6</code> (highest tag GLIBC_2.7) and has no <code>libstdc++</code> dependency. The cap runs on every <code>pfnSpawn</code>, so a round restart passes the same check again.</p>
+  <p>The cap plugin is a 32-bit ELF file. It needs only <code>libc.so.6</code> (highest tag GLIBC_2.7) and has no <code>libstdc++</code> dependency. The cap runs on every <code>pfnSpawn</code>, so a round restart passes the same check again. The source is in <a href="src/hostage_cap.cpp">src/</a> with headers and build notes, so Linux build fixes can come as pull requests.</p>
 
   <h2>Known limits</h2>
   <ul>

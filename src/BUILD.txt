@@ -1,0 +1,63 @@
+Buxna Taoci Metamod (hostage_cap) - build notes
+================================================
+
+Files in this folder:
+  hostage_cap.cpp     the whole plugin (1134 lines)
+  hostage_cap.def     Windows export list, needed for the plain "GiveFnptrsToDll" name
+  Makefile            Linux builds with Zig
+  include/            build headers: metamod-p API (include/metamod) and
+                      ReHLDS / HLSDK headers (include/hlsdk)
+
+Toolchain
+---------
+The builds use Zig (it ships clang, lld and the Linux glibc headers), so no
+32-bit multilib packages are needed on Windows or Linux.
+
+  pip install ziglang        (or get zig from https://ziglang.org/download/)
+
+Then use `zig` from PATH, or set ZIG to the full path of zig.
+
+Linux builds
+------------
+  cd src
+  make ZIG=zig            # both 32-bit and 64-bit
+  make linux32 ZIG=zig    # 32-bit only (normal hlds_linux / ReHLDS)
+  make linux64 ZIG=zig    # 64-bit only (needs a 64-bit engine)
+
+Without make:
+
+  zig c++ -target x86-linux-gnu.2.17 -shared -fPIC -O2 -fno-exceptions -fno-rtti \
+    -Wno-writable-strings -Wno-unknown-attributes \
+    -Iinclude/metamod -Iinclude/hlsdk/common -Iinclude/hlsdk/dlls \
+    -Iinclude/hlsdk/engine -Iinclude/hlsdk/pm_shared \
+    hostage_cap.cpp -o hostage_cap_mm_i386.so
+
+  zig c++ -target x86_64-linux-gnu.2.17 (same flags) -o hostage_cap_mm_amd64.so
+
+Windows build
+-------------
+  zig c++ -target x86-windows-gnu -shared \
+    -Iinclude/metamod -Iinclude/hlsdk/common -Iinclude/hlsdk/dlls \
+    -Iinclude/hlsdk/engine -Iinclude/hlsdk/pm_shared \
+    hostage_cap.cpp hostage_cap.def -o hostage_cap_mm.dll
+
+The .def file is required on Windows: metamod looks up the plain export name
+"GiveFnptrsToDll", while __stdcall decorates the symbol to GiveFnptrsToDll@8.
+Linux has no name decoration, so no .def file is used there.
+
+What was checked on the builds
+------------------------------
+  i386   ELF32 EM_386   ET_DYN, NEEDED: libc.so.6 only (GLIBC_2.0/2.1/2.7)
+  amd64  ELF64 EM_X86_64 ET_DYN, NEEDED: libc.so.6 only (GLIBC_2.2.5/2.7)
+  dll    PE i386, exports Meta_Query/Meta_Attach/Meta_Detach/Meta_Init/
+         GetEntityAPI/GetEntityAPI2/GiveFnptrsToDll(+@8)
+
+This is a static check (file headers and imported symbols), not a live load in
+metamod. The Linux .so files have not yet been loaded on a real Linux server.
+Report results in the repository issues.
+
+Where the built files go
+------------------------
+  hostage_cap_mm_i386.so    -> addons/hostagecap/dlls/   (linux32 package)
+  hostage_cap_mm_amd64.so   -> addons/hostagecap/dlls/   (linux64 package)
+  hostage_cap_mm.dll        -> addons/hostagecap/dlls/   (windows package)

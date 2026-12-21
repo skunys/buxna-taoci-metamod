@@ -92,6 +92,7 @@ A hostage created in the middle of a round stands still and cannot be rescued. T
 linux32/    full package for 32-bit Linux (HLDS / ReHLDS)
 linux64/    full package for a 64-bit engine
 windows/    cap plugin only (Windows)
+src/        hostage_cap.cpp, hostage_cap.def, Makefile, build headers, BUILD.txt
 dist/       the three .tar.gz archives and SHA256SUMS
 docs/       buxna-plugins-explained.md — what each plugin does and how
 AMXX druge verzije/  older compiled builds of the suite (AMXX 1.8, 1.9, 1.10)
@@ -127,7 +128,7 @@ hostage_cap: hostage_entity 3 skipped (cap 2)
 hostage_cap: map ready, 2 hostage(s) in the world, 1 skipped (cap 2)
 ```
 
-Tell us the engine you used (stock `hlds_linux` or ReHLDS with ReGameDLL), the `meta list` output, and any error message. Pull requests for Linux fixes are welcome. The source of the cap plugin is not in this folder yet.
+Tell us the engine you used (stock `hlds_linux` or ReHLDS with ReGameDLL), the `meta list` output, and any error message. Pull requests for Linux fixes are welcome. The cap plugin source is in [`src/`](src/) with its headers and build notes.
 
 ## Known limits
 
