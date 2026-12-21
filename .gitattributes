@@ -1,0 +1,13 @@
+* text=auto
+*.sh text eol=lf
+*.cfg text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.inc text eol=lf
+*.sma text eol=lf
+*.mjs text eol=lf
+*.so binary
+*.dll binary
+*.amxx binary
+*.mdl binary
+*.tar.gz binary
