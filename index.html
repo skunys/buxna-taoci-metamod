@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buxna Taoci — Metamod hostage cap + AMXX Hostage Suite</title>
+<style>
+  :root { --bg:#111418; --panel:#191d23; --text:#e6e9ee; --muted:#9aa4b2; --accent:#e0a030; --line:#2a3038; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:860px; margin:0 auto; padding:48px 20px 64px; }
+  h1 { font-size:1.9rem; margin:0 0 8px; line-height:1.2; }
+  h2 { font-size:1.25rem; margin:36px 0 10px; color:var(--accent); }
+  p, li { color:var(--text); }
+  .lead { color:var(--muted); margin:0 0 24px; }
+  a { color:var(--accent); }
+  .cards { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); margin:14px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .card h3 { margin:0 0 4px; font-size:1rem; }
+  .card p { margin:0 0 10px; color:var(--muted); font-size:.92rem; }
+  .btn { display:inline-block; background:var(--accent); color:#151515; font-weight:600; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:.9rem; }
+  .btn:hover { filter:brightness(1.1); }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow:auto; font-size:.88rem; }
+  code { font-family:ui-monospace,Consolas,monospace; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  footer { margin-top:40px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Buxna Taoci</h1>
+  <p class="lead">Metamod hostage cap and AMXX Hostage Suite for Counter-Strike 1.6 hostage maps. Version 1.5.</p>
+
+  <h2>Download</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Linux 32-bit</h3>
+      <p>For normal hlds_linux and ReHLDS. Full package: cap plugin, AMXX suite, ReAPI, configs, models.</p>
+      <a class="btn" href="dist/buxna-taoci-metamod-v1.5-linux32.tar.gz">Download .tar.gz</a>
+    </div>
+    <div class="card">
+      <h3>Linux 64-bit</h3>
+      <p>For a 64-bit engine only. Same files as linux32, with the 64-bit cap plugin.</p>
+      <a class="btn" href="dist/buxna-taoci-metamod-v1.5-linux64.tar.gz">Download .tar.gz</a>
+    </div>
+    <div class="card">
+      <h3>Windows</h3>
+      <p>Cap plugin only. The AMXX suite has its own Windows package.</p>
+      <a class="btn" href="dist/buxna-taoci-metamod-v1.5-windows.tar.gz">Download .tar.gz</a>
+    </div>
+  </div>
+  <p>Check the files first: <a href="dist/SHA256SUMS">SHA256SUMS</a> (<code>sha256sum -c SHA256SUMS</code> inside <code>dist/</code>).</p>
+
+  <h2>What it does</h2>
+  <table>
+    <tr><th>Part</th><th>What it does</th></tr>
+    <tr><td>Metamod plugin <code>hostage_cap</code></td><td>Sets a maximum hostage count, fills a map up to that count from saved points, and edits hostages on a running server. It does not change the <code>.bsp</code> file.</td></tr>
+    <tr><td>AMXX plugin <code>cs16_hostage_suite.amxx</code></td><td>Hostage AI (ladders, ducking, doors, jump, fall), hostage protection, hostage models, placement editor, and round time bonus when a CT takes a hostage.</td></tr>
+    <tr><td>AMXX module <code>reapi</code></td><td>ReAPI 5.29 (Linux 32-bit). Needed by the round time part.</td></tr>
+  </table>
+  <p>Map names stay stock. Clients do not download maps again. Two servers with different caps can share the same map files.</p>
+
+  <h2>Install</h2>
+  <p>Stop the server first. Overwriting a loaded <code>.amxx</code> corrupts it.</p>
+<pre><code>tar -xzf buxna-taoci-metamod-v1.5-linux32.tar.gz
+cd buxna-taoci-metamod-v1.5-linux32
+./install.sh /path/to/hlds/cstrike</code></pre>
+  <p>The installer copies the files and writes the metamod line. It prints two AMXX lines that you set by hand:</p>
+<pre><code># addons/amxmodx/configs/modules.ini
+reapi
+
+# addons/amxmodx/configs/plugins.ini
+;prometheus.amxx
+;hp.amxx
+;cs16_hostage_models.amxx
+;cs16_hostage_editor.amxx
+;cs16_round_flow.amxx
+cs16_hostage_suite.amxx</code></pre>
+  <p>Then restart and check: <code>meta list</code> shows <code>Buxna Taoci Metamod v1.5 RUN</code>, and <code>amx_plugins</code> shows <code>Hostage Suite 1.0 running</code>.</p>
+
+  <h2>Quick use</h2>
+<pre><code>hostage_cap 3            set the cap (applies at the next map load)
+hostage_add              create a hostage where you stand, now
+hostage_move 3 &lt;player&gt;  move hostage 3 to a player's place
+hostage_save             write addons/amxmodx/configs/hostages/&lt;map&gt;.cfg
+changelevel &lt;map&gt;        the map loads with the hostages walking</code></pre>
+  <p>A hostage created in the middle of a round stands still and cannot be rescued. The full effect comes after the next map load.</p>
+
+  <h2>Docs</h2>
+  <ul>
+    <li><a href="docs/buxna-plugins-explained.md">Plugins and modules explained</a> — what each plugin does, how it hooks into the game, what the player sees, commands and cvars.</li>
+    <li><a href="UPUTSTVO-SR.md">Uputstvo (Serbian)</a> — full guide: install and every command.</li>
+    <li><a href="README.txt">README (English)</a> — full guide in plain text.</li>
+    <li><a href="README.md">README.md</a> — repository overview.</li>
+  </ul>
+
+  <h2>Help wanted: test on Linux</h2>
+  <p>The Linux builds were checked statically only. The first real test is <code>meta list</code> on a Linux server. If you test them, please report the engine you used (stock hlds_linux or ReHLDS with ReGameDLL), the <code>meta list</code> output and the console log from map load.</p>
+  <p>The cap plugin is a 32-bit ELF file. It needs only <code>libc.so.6</code> (highest tag GLIBC_2.7) and has no <code>libstdc++</code> dependency. The cap runs on every <code>pfnSpawn</code>, so a round restart passes the same check again.</p>
+
+  <h2>Known limits</h2>
+  <ul>
+    <li>The Linux builds were checked statically only. The README notes that no Linux host was available to load them in metamod yet.</li>
+    <li>The 64-bit Linux package needs a 64-bit metamod build. No 64-bit Metamod release exists for HLDS/ReHLDS today. The shipped ReAPI file is 32-bit only.</li>
+    <li>The Windows package holds only the cap plugin.</li>
+  </ul>
+
+  <footer>Buxna Taoci Metamod v1.5 · Hostage Suite 1.0 · author: skuny</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Freebuff Desktop project data
+.freebuff/
+
+# Duplicate copies of the package folders (same files as linux32/, linux64/, windows/, dist/)
+hostage_cap_mm/
+hostage_cap_mm.zip
+
+# OS and editor noise
+Thumbs.db
+Desktop.ini
+*.tmp
+.DS_Store
