@@ -12,6 +12,8 @@ Map file names stay stock. Clients do not download maps again. Two servers with 
 
 - Project page: https://skunys.github.io/buxna-taoci-metamod/
 - GitHub repository: https://github.com/skunys/buxna-taoci-metamod
+- GitHub Issues (bugs, Linux test reports, questions): https://github.com/skunys/buxna-taoci-metamod/issues
+- GitHub Discussions: https://github.com/skunys/buxna-taoci-metamod/discussions
 - AlliedModders — AMXX - Hostage Limit (`hostage_cap_mm`): https://forums.alliedmods.net/showthread.php?t=353522
 - AlliedModders — Buxna Hostage Suit 1.5 (New Plugin Submissions): https://forums.alliedmods.net/showthread.php?t=353448
 - AlliedModders — Buxna Hostage Suit 1.5 (Suggestions / Requests): https://forums.alliedmods.net/showthread.php?t=353447
@@ -126,7 +128,7 @@ What is known about the Linux binaries (checked in the `.so` files):
 
 How the cap answers a round restart (from `README.txt`): the cap runs on every `pfnSpawn` call, not only once at map load. When the game tries to spawn a hostage above the cap, that spawn is stopped and the entity is removed. So a round restart, or a `sv_restart` that respawns hostages, passes the same check again.
 
-If you test the Linux builds, please report what you see. A log block from the console after map load helps most:
+If you test the Linux builds, please report what you see in a GitHub issue: https://github.com/skunys/buxna-taoci-metamod/issues/new — or start a thread in GitHub Discussions: https://github.com/skunys/buxna-taoci-metamod/discussions. A log block from the console after map load helps most:
 
 ```
 hostage_cap: map load, cap=2
