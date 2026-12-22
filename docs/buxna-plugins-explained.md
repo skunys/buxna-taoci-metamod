@@ -1,17 +1,18 @@
 # Buxna Taoci — plugins and modules, explained
 
-This document lists every plugin and module in this folder.
+This document lists every plugin and module in this repository.
 It says what each one does in the game, how it hooks in, what the player sees, and what it adds.
-It is based only on the files in this folder.
+It is based on the files in this repository, including the cap plugin source in `src/`.
 
 ## What is in the folder
 
 The same files are copied in several places:
 
 - `linux32/` and `linux64/` hold the same files, except for the cap plugin binary.
-- `hostage_cap_mm/` holds a second copy of `linux32/`, `linux64/`, `windows/` and `dist/`.
-- `hostage_cap_mm.zip` is a packed copy of the `hostage_cap_mm/` folder. It has 119 files.
+- `hostage_cap_mm/` holds a second copy of `linux32/`, `linux64/`, `windows/` and `dist/`. It is on disk only: `.gitignore` excludes it, so it is not in the git repository.
+- `hostage_cap_mm.zip` is a packed copy of the `hostage_cap_mm/` folder. It has 119 files. It is also excluded from git.
 - `AMXX druge verzije/` holds three older compiled builds of the same suite.
+- `src/` holds the cap plugin source: `hostage_cap.cpp`, `hostage_cap.def`, `Makefile`, `BUILD.txt` and the build headers in `include/`.
 
 Because of this, the folder has **one** AMXX plugin and **five** code parts inside it, plus one metamod plugin and one AMXX module. Each is listed once below, with all its copies.
 
@@ -222,7 +223,7 @@ What it does with that file:
 - `amx_hostage_count` — print the number of hostages on the map.
 - `amx_hostage_move [entindex]` — move the hostage you look at (or the given entity) to your position. It needs a player.
 - `amx_hostage_save` — save all hostages on the map to the file.
-- `amx_hostage_load` — read the file and move the map's own hostages to it now.
+- `amx_hostage_load` — read the file and place hostages on its points now. It moves the map's own hostages first. It creates a hostage for a leftover point only up to the `hostage_cap_value` cap. Such a new hostage stands still, because its think is cancelled.
 - `amx_hostage_reset` — delete the saved file.
 - `amx_hostage_list` — print the saved points with numbers.
 - `amx_hostage_unsave <n>` — delete saved point `n`.
@@ -275,7 +276,15 @@ Files:
 - `linux64/addons/hostagecap/dlls/hostage_cap_mm_amd64.so` — 79904 bytes
 - `windows/addons/hostagecap/dlls/hostage_cap_mm.dll` — 285696 bytes
 
-There is no `.cpp` source file in this folder for this plugin. The details below come from `README.txt` and `UPUTSTVO-SR.md`.
+Source files:
+
+- `src/hostage_cap.cpp` — 38896 bytes (the whole plugin)
+- `src/hostage_cap.def` — 124 bytes (Windows export list)
+- `src/Makefile` — 1100 bytes (Linux build)
+- `src/BUILD.txt` — 2640 bytes (build notes)
+- `src/include/metamod/` and `src/include/hlsdk/` — build headers
+
+The details below come from the source code in `src/hostage_cap.cpp`.
 
 **What it does.** It sets a maximum number of hostages on a map (the "cap"), and fills the map up to the cap from the saved set in `addons/amxmodx/configs/hostages/<map>.cfg`.
 It works on the running server. It does not change the `.bsp` map file.
@@ -285,11 +294,13 @@ It works on the running server. It does not change the `.bsp` map file.
 - **Live edit:** it has commands to add, move, delete, save, load and reset hostages on the running server.
 - It writes the cap to the var `hostage_cap_value`, which the AMXX editor part reads. That part then never creates more hostages than the cap.
 
-**How it hooks in.** It is a metamod plugin. It uses metamod interface 5:13 or newer. It hooks `pfnSpawn` and `pfnServerActivate` of the game library. It gets the engine functions through `GiveFnptrsToDll`. Its server commands are set up on the first hook call, because at attach time the engine table is not ready. The guide says the count comes from the edict list given by `pfnServerActivate`, not from `pfnFindEntityByString`, because that search misbehaves on ReGameDLL.
+**How it hooks in.** It is a metamod plugin. It asks for metamod interface `5:13` (`META_INTERFACE_VERSION`). It exports `Meta_Query`, `Meta_Attach`, `Meta_Detach`, `Meta_Init` and `GiveFnptrsToDll`.
+`Meta_Attach` gives metamod `GetEntityAPI`. `GetEntityAPI` and `GetEntityAPI2` fill only two functions: `pfnSpawn` and `pfnServerActivate`. All other game functions fall through to the real game library.
+It gets the engine functions through `GiveFnptrsToDll`. It sets up its cvars and server commands in `RegisterEngineBits()`. That function runs in `GiveFnptrsToDll` as soon as the engine table exists, and again at the start of the hooks. The hostage count comes from the edict list that `pfnServerActivate` hands over, not from `pfnFindEntityByString`: the code says that search returns wrong entities and has no end on this engine.
 
 **What the player sees.** A map with more hostages than the cap has only the cap number of hostages. Missing hostages appear at the saved points when the map loads. Hostages that the plugin creates at map load walk and can be rescued like the map's own hostages. A hostage added or created in the middle of a round stands still and cannot be rescued; its saved point is used at the next map load.
 
-**Console commands.** The exact way each command registers (for example, whether it is for server console only) is not shown in the code, because the code is not in this folder.
+**Console commands.** All are server console commands. The code registers them with `pfnAddServerCommand` in `RegisterEngineBits()`.
 
 - `hostage_status` — print map, cap, hostages in the world, saved points.
 - `hostage_cap [n]` — show the cap, or set it (default 2, range 1..32). It is a command, not a cvar, because the engine refuses a command with the same name as a var. It applies at the next map load.
@@ -307,7 +318,10 @@ It works on the running server. It does not change the `.bsp` map file.
 
 A `<player>` is `#<userid>` or part of the player name, ignoring case. The engine does not accept quotes in commands, so a name with a space needs `#<userid>`.
 
-**Cvars added.** `hostage_cap_value` (the cap as a var). The guide does not give its default. `hostage_cap` sets a default of 2.
+**Cvars added.** Both are registered with `pfnCVarRegister`.
+
+- `hostage_cap_value` — default `2`, flags `FCVAR_SERVER | FCVAR_EXTDLL`. This is the cap as a var. `hostage_cap <n>` writes this var too. A value already in `server.cfg` is read at map load and wins over the default.
+- `hostage_cap_debug` — default `0`, flags `FCVAR_EXTDLL`. `1` logs every spawn the hook sees.
 
 ---
 
@@ -350,14 +364,27 @@ In this folder, the suite uses it in one place: the round flow reads and sets th
 
 ## Old builds in `AMXX druge verzije/`
 
-These are three compiled `.amxx` files of the same Hostage Suite, built for AMXX 1.8, 1.9 and 1.10. Their names say the version. Their sources are not in that folder, so what each one differs in is not clear from the code.
+These are three compiled `.amxx` files of the same Hostage Suite:
+
+- `cs16_hostage_suite-18.amxx` — 33222 bytes, built for AMXX 1.8.1
+- `cs16_hostage_suite-19.amxx` — 33775 bytes, built for AMXX 1.9.0
+- `cs16_hostage_suite-110.amxx` — 36137 bytes, built for AMXX 1.10.0
+
+The same three files, named with the full version, are in `G:\CS16\cs16-web-main\hostage buxna\builds\` (`cs16_hostage_suite-1.8.1.amxx`, `-1.9.0.amxx`, `-1.10.0.amxx`). This folder has no source for these older builds, so what each one differs in is not clear from the code.
 
 ## Notes on what is not clear from the code
 
-- The metamod cap plugin has no source file in this folder. Its hook details come from the README and the guide, not from source.
 - Whether the suite `.amxx` contains the same code as the `.sma` in `linux32/` was not checked by compiling or comparing. The `.amxx` is binary.
 - The exact commands and cvars that ReAPI adds on its own are not visible in this folder.
-- The Windows package holds only the cap plugin. The README says the AMXX suite has a separate Windows package. That package is not in this folder.
+- The Windows package in this repository holds only the cap plugin. A separate Windows AMXX package is in `G:\CS16\cs16-web-main\hostage buxna\` (suite `.amxx`, source, configs, models and tools). It is not in this repository.
+
+## Check against `G:\CS16`
+
+- `G:\CS16` is not a git repository. The git repository is `C:\Games\cs16\buxna modul\metamod suit 1,5`, with remote `https://github.com/skunys/buxna-taoci-metamod.git`.
+- The `linux32`, `linux64`, `windows` and `AMXX druge verzije` folders in `G:\CS16\cs16-web-main\metamod suit 1,5` match the files in this repository.
+- `G:\CS16\cs16-web-main\metamod suit 1,5\src\hostage_cap.cpp` is the same file as `src/hostage_cap.cpp` in this repository.
+- `G:\CS16\cs16-web-main\hostage buxna\` holds the separate Windows AMXX package. Its `builds\` files match the three files in `AMXX druge verzije/`.
+- The `cs16_hostage/editor.inc` in `G:\CS16\cs16-web-main\hostage buxna\2 - scripting\` is an older copy. The copy in this repository is newer: it leaves hostage creation at map load to the cap plugin.
 
 ## Where this document is saved
 
@@ -381,3 +408,7 @@ These are three compiled `.amxx` files of the same Hostage Suite, built for AMXX
 | Buxna Taoci Metamod v1.5, Linux 64-bit | Metamod plugin | `linux64/addons/hostagecap/dlls/hostage_cap_mm_amd64.so` | 79904 B |
 | Buxna Taoci Metamod v1.5, Windows | Metamod plugin | `windows/addons/hostagecap/dlls/hostage_cap_mm.dll` | 285696 B |
 | ReAPI 5.29 | AMXX module | `linux32/addons/amxmodx/modules/reapi_amxx_i386.so` | 569620 B |
+| Buxna Taoci Metamod v1.5 source | C++ source | `src/hostage_cap.cpp` | 38896 B |
+| Buxna Taoci Metamod v1.5 Windows export list | source file | `src/hostage_cap.def` | 124 B |
+| Buxna Taoci Metamod v1.5 build makefile | build file | `src/Makefile` | 1100 B |
+| Buxna Taoci Metamod v1.5 build notes | build file | `src/BUILD.txt` | 2640 B |

@@ -114,7 +114,7 @@ What is known about the Linux binaries (checked in the `.so` files):
 
 - The cap plugin is built as 32-bit ELF (`i386`) and installs under `linux32/`.
 - It needs only `libc.so.6`. The highest glibc tag it asks for is `GLIBC_2.7`. It has no `libstdc++` dependency.
-- It uses the game library functions `pfnSpawn`, `pfnServerActivate` and `pfnThink`.
+- It uses the game library functions `pfnSpawn` and `pfnServerActivate`.
 
 How the cap answers a round restart (from `README.txt`): the cap runs on every `pfnSpawn` call, not only once at map load. When the game tries to spawn a hostage above the cap, that spawn is stopped and the entity is removed. So a round restart, or a `sv_restart` that respawns hostages, passes the same check again.
 

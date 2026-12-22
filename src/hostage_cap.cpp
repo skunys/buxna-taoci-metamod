@@ -42,9 +42,11 @@
 //   hostage_cap: map ready, 2 hostage(s) in the world, 0 skipped (cap 3)
 //   hostage_cap: created hostage 3 at -1065.8 718.4 -415.9 (saved point 3)
 //
-// The count comes from the world (pfnFindEntityByString), not from spawns this
-// plugin happened to observe: on this engine the map's own hostages never reach
-// the pfnSpawn hook, so a spawn counter read 0 on a map that plainly had two.
+// The count comes from the world's edict list, the array pfnServerActivate hands
+// over, not from spawns this plugin happened to observe: on this engine the
+// map's own hostages never reach the pfnSpawn hook, so a spawn counter read 0 on
+// a map that plainly had two. pfnFindEntityByString is not usable on this build:
+// it returns edicts that do not match the class and has no end.
 // Debug: "hostage_cap_debug 1" logs every spawn the hook is given.
 //
 // Engine function pointers: this build of metamod (mm-p) does not export the
@@ -824,15 +826,14 @@ static void CmdMove(void)
                 n, ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]);
 }
 
-// The cap has to react to the cvar being changed, and this engine will not let a
-// server command share a cvar's name ("Cmd_AddMallocCommand: already defined as
-// a var"), so a hostage_cap command cannot exist.  A metamod StartFrame hook
-// watches the value instead: the first frame after "hostage_cap 3" fills the map,
-// no map load or hostage_load needed.  Lowering the cap does not remove hostages
-// already in the world - a live CHostage cannot be deleted safely (see above).
-// hostage_cap [n] - show the cap, or set it and apply it to the running map.
-// Lowering it does not remove hostages already in the world (a live CHostage
-// cannot be deleted safely); raising it fills from the saved points at once.
+// This engine will not let a server command share a cvar's name
+// ("Cmd_AddMallocCommand: already defined as a var"), so the cvar is named
+// hostage_cap_value and the command is hostage_cap. The new cap is applied when
+// the map's hostages spawn, so it takes effect at the next map load. Lowering
+// the cap does not remove hostages already in the world (a live CHostage cannot
+// be deleted safely); raising it fills from the saved points at the next map
+// load.
+// hostage_cap [n] - show the cap, or set it (next map load).
 static void CmdCap(void)
 {
     if (ArgCount() < 2)
