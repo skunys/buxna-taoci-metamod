@@ -3,7 +3,7 @@
 
 /*
 	Copyleft 2016 @ HamletEagle
-	Plugin Theard: https://forums.alliedmods.net/showthread.php?t=242948
+	Plugin Thread: https://forums.alliedmods.net/showthread.php?t=242948
 
 	Hostage Protection is free software;
 	you can redistribute it and/or modify it under the terms of the

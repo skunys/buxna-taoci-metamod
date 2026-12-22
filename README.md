@@ -8,6 +8,14 @@ A Counter-Strike 1.6 server package for hostage maps. It controls how many hosta
 
 Map file names stay stock. Clients do not download maps again. Two servers with different caps can share the same map files.
 
+## Links
+
+- Project page: https://skunys.github.io/buxna-taoci-metamod/
+- GitHub repository: https://github.com/skunys/buxna-taoci-metamod
+- AlliedModders — AMXX - Hostage Limit (`hostage_cap_mm`): https://forums.alliedmods.net/showthread.php?t=353522
+- AlliedModders — Buxna Hostage Suit 1.5 (New Plugin Submissions): https://forums.alliedmods.net/showthread.php?t=353448
+- AlliedModders — Buxna Hostage Suit 1.5 (Suggestions / Requests): https://forums.alliedmods.net/showthread.php?t=353447
+
 ## Download
 
 Ready-made archives are in [`dist/`](dist/):
